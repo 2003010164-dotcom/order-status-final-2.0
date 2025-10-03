@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Manufacturer Orders</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { text-align: center; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+    th { background-color: #4CAF50; color: white; }
+    tr:nth-child(even) { background-color: #f2f2f2; }
+    select, button { padding: 5px; }
+    .submit-btn { margin-top: 20px; display: block; margin-left: auto; margin-right: auto; }
+  </style>
+</head>
+<body>
+  <h1>Manufacturer Orders</h1>
+
+  <form action="/submit-statuses" method="POST">
+    <table>
+      <thead>
+        <tr>
+          <th>Order Number</th>
+          <th>Name</th>
+          <th>Products</th>
+          <th>Status</th>
+          <th>Reference ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (orders.length === 0) { %>
+          <tr>
+            <td colspan="5">No orders received yet</td>
+          </tr>
+        <% } else { %>
+          <% orders.forEach((order, index) => { %>
+            <tr>
+              <td>
+                <input type="hidden" name="orders[<%= index %>][orderNumber]" value="<%= order.orderNumber %>">
+                <%= order.orderNumber %>
+              </td>
+              <td>
+                <input type="hidden" name="orders[<%= index %>][orderName]" value="<%= order.orderName %>">
+                <%= order.orderName %>
+              </td>
+              <td><%= order.products.join(", ") %></td>
+              <td>
+                <select name="orders[<%= index %>][status]">
+                  <option value="Acknowledged" <%= order.status === "Acknowledged" ? "selected" : "" %>>Acknowledged</option>
+                  <option value="Allocated" <%= order.status === "Allocated" ? "selected" : "" %>>Allocated</option>
+                  <option value="In Transit" <%= order.status === "In Transit" ? "selected" : "" %>>In Transit</option>
+                  <option value="Delivered" <%= order.status === "Delivered" ? "selected" : "" %>>Delivered</option>
+                </select>
+              </td>
+              <td>
+                <input type="hidden" name="orders[<%= index %>][referenceId]" value="<%= order.referenceId %>">
+                <%= order.referenceId %>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+
+    <button type="submit" class="submit-btn">Submit Status</button>
+  </form>
+</body>
+</html>
